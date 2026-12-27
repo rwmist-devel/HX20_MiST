@@ -1,0 +1,3 @@
+# two tape players and the view of the computer: only in the big FPGAs
+set_global_assignment -name VERILOG_MACRO "DUAL_TAPE=1"
+set_global_assignment -name VERILOG_MACRO "DECK=1"

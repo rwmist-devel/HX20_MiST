@@ -1,0 +1,2 @@
+# the simulation messages of the MiSTer core are not for Quartus
+set_global_assignment -name VERILOG_MACRO "SYNTHESIS=1"

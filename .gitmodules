@@ -1,0 +1,7 @@
+[submodule "mist-modules"]
+	path = mist-modules
+	url = https://github.com/teiram/mist-modules.git
+[submodule "HX20_MiSTer"]
+	path = HX20_MiSTer
+	url = https://github.com/uiterlix/MiSTeR-HX20.git
+	shallow = true
