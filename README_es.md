@@ -40,9 +40,9 @@ Compila y cumple tiempos en las cuatro placas (MiST con Quartus 13.1, las demás
 
 | | MiST | SiDi | SiDi128 | Poseidon |
 |---|---|---|---|---|
-| Elementos lógicos | 23.602 (96 %) | 19.407 (87 %) | 26.614 (22 %) | 25.614 (17 %) |
+| Elementos lógicos | 23.684 (96 %) | 19.481 (87 %) | 26.808 (23 %) | 25.640 (17 %) |
 | Bloques de memoria M9K | 61 de 66 | 36 de 66 | 340 de 432 | 336 de 720 |
-| Peor setup / hold | 4,26 / 0,09 ns | 2,41 / 0,14 ns | 3,53 / 0,11 ns | 4,86 / 0,10 ns |
+| Peor setup / hold | 4,38 / 0,15 ns | 2,76 / 0,15 ns | 3,36 / 0,10 ns | 4,09 / 0,07 ns |
 
 Todavía sin probar en las placas. En simulación arranca el BASIC, graba y carga programas en las dos cintas y ejecuta dos de los juegos del disco.
 
@@ -185,6 +185,9 @@ El LED se enciende mientras se carga un fichero, se mueve una cinta o hay algo q
   SDRAM (`rtl/memory.sv`) toma el dato leído en el flanco de bajada y lo registra en el siguiente
   de subida, sin más latencia. El modelo del chip en `sim/` funciona igual.
 - `sim/build.sh` construye la simulación del ordenador (Verilator).
+- Escritura segura en la SD (`rtl/user_io_sd.v`, `rtl/sd_mux.sv`): ninguna escritura va a una unidad sin imagen, y si cambias un disquete, una cinta o el fichero de la RAM
+  mientras se está grabando, el resto no va al nuevo. En un disquete, la orden termina con error.
+- `rtl/hx20_backup.sv`: el fichero de la RAM se carga aunque se cambie durante un guardado, y un reset a media carga la empieza de nuevo.
 
 ## Compilar
 

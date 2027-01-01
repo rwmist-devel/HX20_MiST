@@ -39,9 +39,9 @@ Compiles and meets timing on the four boards (MiST with Quartus 13.1, the others
 
 | | MiST | SiDi | SiDi128 | Poseidon |
 |---|---|---|---|---|
-| Logic elements | 23,602 (96 %) | 19,407 (87 %) | 26,614 (22 %) | 25,614 (17 %) |
+| Logic elements | 23,684 (96 %) | 19,481 (87 %) | 26,808 (23 %) | 25,640 (17 %) |
 | M9K memory blocks | 61 of 66 | 36 of 66 | 340 of 432 | 336 of 720 |
-| Worst setup / hold | 4.26 / 0.09 ns | 2.41 / 0.14 ns | 3.53 / 0.11 ns | 4.86 / 0.10 ns |
+| Worst setup / hold | 4.38 / 0.15 ns | 2.76 / 0.15 ns | 3.36 / 0.10 ns | 4.09 / 0.07 ns |
 
 Not tested on the boards yet. In simulation it runs BASIC, saves and loads programs on the two tapes, and runs two of the games of the disk.
 
@@ -184,6 +184,9 @@ The LED lights while a file loads, a tape runs or there is something to write to
   (`rtl/memory.sv`) takes the read data on the falling edge and registers it on the next rising
   one, without more latency. The model of the chip in `sim/` works the same way.
 - `sim/build.sh` builds the simulation of the computer (Verilator).
+- Safe writes to the SD card (`rtl/user_io_sd.v`, `rtl/sd_mux.sv`): no write goes to a drive without an image, and if you change a disk, a tape or the file of the RAM
+  while something is being written, the rest does not go to the new one. A write to a floppy disk ends with an error.
+- `rtl/hx20_backup.sv`: a file of the RAM changed during a save is loaded, and a reset while one loads starts it again.
 
 ## Building
 

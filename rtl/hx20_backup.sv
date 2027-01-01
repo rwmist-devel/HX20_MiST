@@ -81,6 +81,8 @@ module hx20_backup #(
     reg  [8:0]  copy_ctr = 9'd0;
     reg         copy_wait = 1'b0;
     reg         img_mounted_d = 1'b0;
+    reg         new_image = 1'b0;    // until it is looked at
+    reg         new_16k = 1'b0, new_32k = 1'b0, new_ro = 1'b0;
 
     assign hold   = loading;
     assign active = mounted;
@@ -109,8 +111,16 @@ module hx20_backup #(
         bk_we <= 1'b0;
         bk_rd <= 1'b0;
 
+        if (img_mounted && !img_mounted_d) begin
+            new_image <= 1'b1;
+            new_16k   <= (img_size >= 64'd16384);
+            new_32k   <= (img_size >= 64'd32768);
+            new_ro    <= img_readonly;
+        end
+
         if (reset) begin
             state   <= S_IDLE;
+            if (loading) new_image <= 1'b1;      // the memory has not all of it: from the start
             loading <= 1'b0;
             sd_rd   <= 1'b0;
             sd_wr   <= 1'b0;
@@ -124,14 +134,15 @@ module hx20_backup #(
 
             case (state)
                 S_IDLE: begin
-                    if (img_mounted && !img_mounted_d) begin
+                    if (new_image) begin
+                        new_image <= 1'b0;
                         // New image (or unmount, size 0).
-                        mounted <= (img_size >= 64'd16384);
-                        ro      <= img_readonly;
+                        mounted <= new_16k;
+                        ro      <= new_ro;
                         dirty   <= 64'd0;
                         pending <= 64'd0;
-                        last_blk <= (img_size >= 64'd32768) ? 6'd63 : 6'd31;
-                        if (img_size >= 64'd16384) begin
+                        last_blk <= new_32k ? 6'd63 : 6'd31;
+                        if (new_16k) begin
                             loading <= 1'b1;
                             blk     <= 6'd0;
                             state   <= S_LOAD_REQ;
@@ -190,7 +201,8 @@ module hx20_backup #(
                         if (&copy_ctr) state <= S_SAVE_REQ;
                     end
                 end
-                S_SAVE_REQ: begin
+                S_SAVE_REQ: if (new_image && !sd_wr) state <= S_IDLE; // it was for the one before
+                else begin
                     sd_lba <= {26'd0, blk};
                     sd_wr  <= 1'b1;
                     if (sd_ack) begin

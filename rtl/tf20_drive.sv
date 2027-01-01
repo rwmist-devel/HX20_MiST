@@ -104,6 +104,7 @@ module tf20_drive #(
     reg [1:0]  cst = C_IDLE;
     reg        c_wr = 1'b0;          // transfer direction: to the card
     reg        c_drop = 1'b0;        // the disk was changed meanwhile
+    reg        mounted_d = 1'b0;     // the controller still ends a sector of the old disk
     reg [3:0]  c_blk = 4'd0;
     initial begin sd_rd = 1'b0; sd_wr = 1'b0; sd_lba = 32'd0; end
 
@@ -160,7 +161,8 @@ module tf20_drive #(
         endcase
         // Later statements win: a sector finished while its block is sent
         // is sent again.
-        if (wdone) dirty[{head, wsec[3:1]}] <= 1'b1;
+        mounted_d <= img_mounted;
+        if (wdone && !mounted_d) dirty[{head, wsec[3:1]}] <= 1'b1;
         if (img_mounted) begin
             dirty     <= 16'd0;
             buf_valid <= 1'b0;

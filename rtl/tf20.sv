@@ -208,7 +208,7 @@ module tf20 #(
         .din(cpu_do), .dout(fdc_q), .irq(fdc_irq), .tc(tc),
         .step(step), .step_in(step_in), .trk0({2'b00, d_trk0}),
         .us(us), .hd(hd),
-        .wprot(here && d_wp[s]),
+        .wprot(here && d_wp[s]), .changed(img_mounted),
         .cell_end(here && d_cell[s]), .index(here && d_index[s]), .in_sector(here && d_insec[s]),
         .sec(d_sec[s]), .off(d_off[s]), .cyl(d_cyl[s]), .rdata(d_q[s]),
         .we(we), .wsec(wsec), .waddr(waddr), .wdata(wdata), .wdone(wdone)

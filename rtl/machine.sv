@@ -811,6 +811,7 @@ module machine #(
         .clk(clk),
         .tape3(tape3),
         .lba('{bk_lba, tape_lba, fd_lba[0], lba3}),
+        .mounted(img_mounted),
         .rd({rd3, fd_sd_rd[0], tape_rd, bk_sd_rd}),
         .wr({wr3, fd_sd_wr[0], tape_wr, bk_sd_wr}),
         .din('{bk_din, tape_din, fd_sd_din[0], din3}),

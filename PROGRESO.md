@@ -36,3 +36,22 @@ Organización: rwmist-devel. Origen: teiram/calypso-ports (commit 300d652), hx20
 ## Pendiente
 - Pruebas en placa.
 - MiST va muy justa: si crece el core, lo primero que se puede quitar es la pantalla externa (NO_EXT_DISPLAY).
+
+## 1/1/2027: cambio de disco durante una escritura
+- `rtl/user_io_sd.v`: el user_io de mist-modules con la lectura y la escritura de cada unidad guardadas. Una escritura en
+  una unidad sin imagen, o pedida antes de montar la imagen que hay ahora, no sale hacia la tarjeta: se cambia por una
+  lectura, que el firmware sí contesta, para que el controlador no se quede esperando.
+- `rtl/sd_mux.sv`: una escritura que espera turno detrás de otra unidad no la ve user_io, así que se anula aquí si cambia la imagen.
+- `rtl/upd765.sv` (copia del submódulo), `rtl/tf20_drive.sv`: la orden acaba con error si cambia el disquete.
+- `rtl/hx20_backup.sv`: se carga el fichero de la RAM aunque se monte durante un guardado, y un reset a media carga la repite.
+- Simulado con sim/sd/run.sh (el controlador y user_io_sd con un firmware inventado, cambios de disco y resets al azar):
+  bloques escritos en el disco que no era, 37 en 2 pasadas con el core anterior; ninguno en 4 pasadas con este, y sin bloqueos. Además, sim/tf20.sh
+  con el disco de sistema de la TF-20: FORMAT de un disco, sin fallos.
+- Sin probar en placa.
+- Compilación (1/1/2027, Quartus 17.0.2; MiST con 13.1.4):
+
+| | MiST | SiDi | SiDi128 | Poseidon |
+|---|---|---|---|---|
+| Elementos lógicos | 23.684 (96 %) | 19.481 (87 %) | 26.808 (23 %) | 25.640 (17 %) |
+| Bloques de memoria M9K | 61 de 66 | 36 de 66 | 340 de 432 | 336 de 720 |
+| Peor setup / hold | 4,38 / 0,15 ns | 2,76 / 0,15 ns | 3,36 / 0,10 ns | 4,09 / 0,07 ns |
